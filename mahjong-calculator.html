@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a0e1a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="麻雀精算">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>麻雀精算ツール</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #151b2d;
+            --bg-card: #1a2235;
+            --accent-green: #00ff88;
+            --accent-red: #ff3366;
+            --accent-gold: #ffd700;
+            --text-primary: #ffffff;
+            --text-secondary: #a0aec0;
+            --border-color: #2d3748;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background: linear-gradient(135deg, #0a0e1a 0%, #1a1f35 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-family: 'Zen Kaku Gothic New', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-green) 0%, var(--accent-gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            letter-spacing: 0.1em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+
+        .tab {
+            padding: 15px 40px;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .tab:hover {
+            border-color: var(--accent-green);
+            transform: translateY(-2px);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, var(--accent-green) 0%, #00cc6a 100%);
+            border-color: var(--accent-green);
+            color: var(--bg-primary);
+        }
+
+        .calculator-section {
+            display: none;
+        }
+
+        .calculator-section.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--accent-green);
+        }
+
+        .settings-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .setting-item {
+            background: var(--bg-secondary);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .setting-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .setting-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--accent-green);
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 15px 20px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent-green);
+            background: var(--bg-primary);
+        }
+
+        .input-field:disabled {
+            background: rgba(26, 34, 53, 0.5);
+            border-color: rgba(45, 55, 72, 0.5);
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .auto-label {
+            position: absolute;
+            right: 20px;
+            top: 42px;
+            font-size: 0.75rem;
+            color: var(--accent-gold);
+            font-weight: 700;
+            background: var(--bg-primary);
+            padding: 4px 8px;
+            border-radius: 4px;
+            pointer-events: none;
+        }
+
+        .results {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, #1a1f35 100%);
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .results-title {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: 25px;
+            text-align: center;
+            background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            border-left: 4px solid var(--accent-green);
+            transition: all 0.3s ease;
+        }
+
+        .result-row:hover {
+            transform: translateX(5px);
+        }
+
+        .result-row.first { border-left-color: var(--accent-gold); }
+        .result-row.second { border-left-color: #c0c0c0; }
+        .result-row.third { border-left-color: #cd7f32; }
+        .result-row.fourth { border-left-color: var(--accent-red); }
+
+        .rank-badge {
+            font-size: 1.5rem;
+            font-weight: 900;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-green) 0%, #00cc6a 100%);
+            color: var(--bg-primary);
+        }
+
+        .rank-badge.first { background: linear-gradient(135deg, var(--accent-gold) 0%, #ffed4e 100%); }
+        .rank-badge.second { background: linear-gradient(135deg, #c0c0c0 0%, #e8e8e8 100%); }
+        .rank-badge.third { background: linear-gradient(135deg, #cd7f32 0%, #e89b5a 100%); }
+        .rank-badge.fourth { background: linear-gradient(135deg, var(--accent-red) 0%, #ff6b8a 100%); }
+
+        .result-info {
+            flex: 1;
+            margin: 0 20px;
+        }
+
+        .result-score {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .result-points {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .result-settlement {
+            font-size: 2rem;
+            font-weight: 900;
+            text-align: right;
+        }
+
+        .result-settlement.positive {
+            color: var(--accent-green);
+        }
+
+        .result-settlement.negative {
+            color: var(--accent-red);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .result-row {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .result-info {
+                margin: 0;
+            }
+
+            .result-settlement {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>麻雀精算ツール</h1>
+            <p class="subtitle">点数、ウマ、オカ、レートをもとに順位点の精算結果を自動計算</p>
+        </header>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('yonma')">四麻</div>
+            <div class="tab" onclick="switchTab('sanma')">三麻</div>
+        </div>
+
+        <!-- 四麻セクション -->
+        <div id="yonma" class="calculator-section active">
+            <div class="card">
+                <h2 class="card-title">設定</h2>
+                <div class="settings-row">
+                    <div class="setting-item">
+                        <div class="setting-label">初期点</div>
+                        <div class="setting-value">35,000点持ち</div>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-label">オカ</div>
+                        <div class="setting-value">40,000点返し</div>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-label">ウマ</div>
+                        <div class="setting-value">10-30（ワンスリー）</div>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-label">レート</div>
+                        <div class="setting-value">10（テンイチ）</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">点数入力</h2>
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label class="input-label">1位（自動計算）</label>
+                        <input type="number" id="yonma-1st" class="input-field" disabled>
+                        <span class="auto-label">AUTO</span>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">2位</label>
+                        <input type="number" id="yonma-2nd" class="input-field" placeholder="例: 30000" oninput="calculateYonma()">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">3位</label>
+                        <input type="number" id="yonma-3rd" class="input-field" placeholder="例: 20000" oninput="calculateYonma()">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">4位</label>
+                        <input type="number" id="yonma-4th" class="input-field" placeholder="例: 10000" oninput="calculateYonma()">
+                    </div>
+                </div>
+            </div>
+
+            <div id="yonma-results" class="results" style="display: none;">
+                <h3 class="results-title">精算結果</h3>
+                <div id="yonma-results-content"></div>
+            </div>
+        </div>
+
+        <!-- 三麻セクション -->
+        <div id="sanma" class="calculator-section">
+            <div class="card">
+                <h2 class="card-title">設定</h2>
+                <div class="settings-row">
+                    <div class="setting-item">
+                        <div class="setting-label">初期点</div>
+                        <div class="setting-value">35,000点持ち</div>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-label">オカ</div>
+                        <div class="setting-value">40,000点返し</div>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-label">順位ウマ</div>
+                        <div class="setting-value">20</div>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-label">レート</div>
+                        <div class="setting-value">10（テンイチ）</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">点数入力</h2>
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label class="input-label">1位（自動計算）</label>
+                        <input type="number" id="sanma-1st" class="input-field" disabled>
+                        <span class="auto-label">AUTO</span>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">2位</label>
+                        <input type="number" id="sanma-2nd" class="input-field" placeholder="例: 40000" oninput="calculateSanma()">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">3位</label>
+                        <input type="number" id="sanma-3rd" class="input-field" placeholder="例: 25000" oninput="calculateSanma()">
+                    </div>
+                </div>
+            </div>
+
+            <div id="sanma-results" class="results" style="display: none;">
+                <h3 class="results-title">精算結果</h3>
+                <div id="sanma-results-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ポイント四捨五入関数（100点単位で四捨五入、0.5は絶対値が大きい方へ）
+        function roundPoints(diff) {
+            // 100点単位で四捨五入
+            if (diff >= 0) {
+                // 正: 38550 → 38600 → 38.6pt
+                const rounded = Math.floor((diff + 50) / 100) * 100;
+                return rounded / 1000;
+            } else {
+                // 負: -38500 → -39000 → -39.0pt
+                const rounded = -Math.floor((Math.abs(diff) + 50) / 100) * 100;
+                return rounded / 1000;
+            }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.calculator-section').forEach(s => s.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab).classList.add('active');
+        }
+
+        function calculateYonma() {
+            const secondInput = document.getElementById('yonma-2nd').value;
+            const thirdInput = document.getElementById('yonma-3rd').value;
+            const fourthInput = document.getElementById('yonma-4th').value;
+            
+            const second = secondInput !== '' ? parseInt(secondInput) : null;
+            const third = thirdInput !== '' ? parseInt(thirdInput) : null;
+            const fourth = fourthInput !== '' ? parseInt(fourthInput) : null;
+
+            if (second === null && third === null && fourth === null) {
+                document.getElementById('yonma-results').style.display = 'none';
+                document.getElementById('yonma-1st').value = '';
+                return;
+            }
+
+            // 合計140,000点
+            const totalPoints = 140000;
+            const first = totalPoints - (second || 0) - (third || 0) - (fourth || 0);
+            document.getElementById('yonma-1st').value = first;
+
+            // 設定
+            const gentenReturn = 40000;
+            const oka = 20000; // (40000 - 35000) * 4
+            const rate = 10;
+
+            // 原点からの差分
+            const diff1 = first - gentenReturn;
+            const diff2 = second - gentenReturn;
+            const diff3 = third - gentenReturn;
+            const diff4 = fourth - gentenReturn;
+
+            // ポイント換算（0.5は絶対値が大きい方へ）
+            let points1 = roundPoints(diff1);
+            let points2 = roundPoints(diff2);
+            let points3 = roundPoints(diff3);
+            let points4 = roundPoints(diff4);
+
+            // ウマ（10-30）
+            points1 += 30; // 4位から1位へ
+            points2 += 10; // 3位から2位へ
+            points3 -= 10;
+            points4 -= 30;
+
+            // オカ（1位のみ）
+            points1 += oka / 1000;
+
+            // レート換算（10円単位に四捨五入）
+            let settlement1 = Math.round(points1 * rate / 10) * 10;
+            let settlement2 = Math.round(points2 * rate / 10) * 10;
+            let settlement3 = Math.round(points3 * rate / 10) * 10;
+            let settlement4 = Math.round(points4 * rate / 10) * 10;
+
+            // 合計を0に調整（誤差を1位に加算）
+            const total = settlement1 + settlement2 + settlement3 + settlement4;
+            settlement1 -= total;
+
+            displayYonmaResults(
+                {score: first, points: points1, settlement: settlement1},
+                {score: second, points: points2, settlement: settlement2},
+                {score: third, points: points3, settlement: settlement3},
+                {score: fourth, points: points4, settlement: settlement4}
+            );
+        }
+
+        function displayYonmaResults(r1, r2, r3, r4) {
+            const resultsContent = document.getElementById('yonma-results-content');
+            resultsContent.innerHTML = `
+                <div class="result-row first">
+                    <div class="rank-badge first">1位</div>
+                    <div class="result-info">
+                        <div class="result-score">${r1.score.toLocaleString()}点</div>
+                        <div class="result-points">${r1.points > 0 ? '+' : ''}${r1.points.toFixed(1)}pt</div>
+                    </div>
+                    <div class="result-settlement ${r1.settlement >= 0 ? 'positive' : 'negative'}">
+                        ${r1.settlement >= 0 ? '+' : ''}${r1.settlement.toLocaleString()}
+                    </div>
+                </div>
+                <div class="result-row second">
+                    <div class="rank-badge second">2位</div>
+                    <div class="result-info">
+                        <div class="result-score">${r2.score.toLocaleString()}点</div>
+                        <div class="result-points">${r2.points > 0 ? '+' : ''}${r2.points.toFixed(1)}pt</div>
+                    </div>
+                    <div class="result-settlement ${r2.settlement >= 0 ? 'positive' : 'negative'}">
+                        ${r2.settlement >= 0 ? '+' : ''}${r2.settlement.toLocaleString()}
+                    </div>
+                </div>
+                <div class="result-row third">
+                    <div class="rank-badge third">3位</div>
+                    <div class="result-info">
+                        <div class="result-score">${r3.score.toLocaleString()}点</div>
+                        <div class="result-points">${r3.points > 0 ? '+' : ''}${r3.points.toFixed(1)}pt</div>
+                    </div>
+                    <div class="result-settlement ${r3.settlement >= 0 ? 'positive' : 'negative'}">
+                        ${r3.settlement >= 0 ? '+' : ''}${r3.settlement.toLocaleString()}
+                    </div>
+                </div>
+                <div class="result-row fourth">
+                    <div class="rank-badge fourth">4位</div>
+                    <div class="result-info">
+                        <div class="result-score">${r4.score.toLocaleString()}点</div>
+                        <div class="result-points">${r4.points > 0 ? '+' : ''}${r4.points.toFixed(1)}pt</div>
+                    </div>
+                    <div class="result-settlement ${r4.settlement >= 0 ? 'positive' : 'negative'}">
+                        ${r4.settlement >= 0 ? '+' : ''}${r4.settlement.toLocaleString()}
+                    </div>
+                </div>
+            `;
+            document.getElementById('yonma-results').style.display = 'block';
+        }
+
+        function calculateSanma() {
+            const secondInput = document.getElementById('sanma-2nd').value;
+            const thirdInput = document.getElementById('sanma-3rd').value;
+            
+            const second = secondInput !== '' ? parseInt(secondInput) : null;
+            const third = thirdInput !== '' ? parseInt(thirdInput) : null;
+
+            if (second === null && third === null) {
+                document.getElementById('sanma-results').style.display = 'none';
+                document.getElementById('sanma-1st').value = '';
+                return;
+            }
+
+            // 合計105,000点
+            const totalPoints = 105000;
+            const first = totalPoints - (second || 0) - (third || 0);
+            document.getElementById('sanma-1st').value = first;
+
+            // 設定
+            const gentenReturn = 40000;
+            const oka = 15000; // (40000 - 35000) * 3
+            const juniUma = 20;
+            const rate = 10;
+
+            // 原点からの差分
+            const diff1 = first - gentenReturn;
+            const diff2 = second - gentenReturn;
+            const diff3 = third - gentenReturn;
+
+            // ポイント換算（0.5は絶対値が大きい方へ）
+            let points1 = roundPoints(diff1);
+            let points2 = roundPoints(diff2);
+            let points3 = roundPoints(diff3);
+
+            // 順位ウマ（3位から1位に20pt）
+            points1 += juniUma;
+            points3 -= juniUma;
+
+            // オカ（1位のみ）
+            points1 += oka / 1000;
+
+            // レート換算（10円単位に四捨五入）
+            let settlement1 = Math.round(points1 * rate / 10) * 10;
+            let settlement2 = Math.round(points2 * rate / 10) * 10;
+            let settlement3 = Math.round(points3 * rate / 10) * 10;
+
+            // 合計を0に調整（誤差を1位に加算）
+            const total = settlement1 + settlement2 + settlement3;
+            settlement1 -= total;
+
+            displaySanmaResults(
+                {score: first, points: points1, settlement: settlement1},
+                {score: second, points: points2, settlement: settlement2},
+                {score: third, points: points3, settlement: settlement3}
+            );
+        }
+
+        function displaySanmaResults(r1, r2, r3) {
+            const resultsContent = document.getElementById('sanma-results-content');
+            resultsContent.innerHTML = `
+                <div class="result-row first">
+                    <div class="rank-badge first">1位</div>
+                    <div class="result-info">
+                        <div class="result-score">${r1.score.toLocaleString()}点</div>
+                        <div class="result-points">${r1.points > 0 ? '+' : ''}${r1.points.toFixed(1)}pt</div>
+                    </div>
+                    <div class="result-settlement ${r1.settlement >= 0 ? 'positive' : 'negative'}">
+                        ${r1.settlement >= 0 ? '+' : ''}${r1.settlement.toLocaleString()}
+                    </div>
+                </div>
+                <div class="result-row second">
+                    <div class="rank-badge second">2位</div>
+                    <div class="result-info">
+                        <div class="result-score">${r2.score.toLocaleString()}点</div>
+                        <div class="result-points">${r2.points > 0 ? '+' : ''}${r2.points.toFixed(1)}pt</div>
+                    </div>
+                    <div class="result-settlement ${r2.settlement >= 0 ? 'positive' : 'negative'}">
+                        ${r2.settlement >= 0 ? '+' : ''}${r2.settlement.toLocaleString()}
+                    </div>
+                </div>
+                <div class="result-row third">
+                    <div class="rank-badge third">3位</div>
+                    <div class="result-info">
+                        <div class="result-score">${r3.score.toLocaleString()}点</div>
+                        <div class="result-points">${r3.points > 0 ? '+' : ''}${r3.points.toFixed(1)}pt</div>
+                    </div>
+                    <div class="result-settlement ${r3.settlement >= 0 ? 'positive' : 'negative'}">
+                        ${r3.settlement >= 0 ? '+' : ''}${r3.settlement.toLocaleString()}
+                    </div>
+                </div>
+            `;
+            document.getElementById('sanma-results').style.display = 'block';
+        }
+    </script>
+    <script>
+        // PWA Service Worker登録
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker registered'))
+                    .catch(err => console.log('Service Worker registration failed'));
+            });
+        }
+    </script>
+</body>
+</html>
